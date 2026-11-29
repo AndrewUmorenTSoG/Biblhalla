@@ -1355,7 +1355,9 @@ export function startApp(C: Content, S: Engine, art: RuntimeArt): void {
   // Controller/arrow-key menu navigation whenever gameplay input is not active.
   const menuNav = new MenuNavigator();
   menuNav.onBack = () => {
-    if (['setup', 'local', 'story-fights'].includes(currentScreen)) screen('modes');
+    // Use the same parent as the visible Back button, including nested story menus.
+    const back = document.querySelector<HTMLButtonElement>('#screens > .screen:not([hidden]) .scene-back');
+    if (back) back.click();
     else if (currentScreen !== 'home' && currentScreen !== 'game') screen('home');
   };
   bindArrowKeys(() => !inputs.active);
