@@ -3,6 +3,7 @@ import type { BossMove, BossRun, Fighter } from '../../../../packages/sim/src/ty
 export type Rival = 'kedar' | 'tiras' | 'mage-fire' | 'mage-shadow' | 'mage-lightning';
 export type RivalPose = 'idle' | 'run' | 'air' | 'hurt' | 'tell' | 'active' | 'recovery';
 export const RIVAL_FRAME_COUNT = 36;
+export const MAGE_FRAME_COUNT = 46;
 const COUNTS = { idle: 3, run: 6, air: 6, hurt: 3, tell: 3, active: 1, recovery: 2 };
 export function rivalFrame(pose: RivalPose, phase: number, move = 0): number {
   const n = COUNTS[pose];
@@ -32,7 +33,10 @@ export function rivalAnimation(f: Fighter, run: BossRun, move: BossMove, time: n
     if (run.stage === 'recovery') return 18 + (move.frame ?? 0) * 6 + (progress < 0.25 ? 4 : 5);
     return rivalFrame(run.stage, progress, move.frame ?? 0);
   }
-  if (Math.abs(f.vx) > 100) return rivalFrame('run', ((stride % 1) + 1) % 1);
+  if (Math.abs(f.vx) > 100) {
+    const phase = ((stride % 1) + 1) % 1;
+    return f.skin?.startsWith('mage-') ? 36 + Math.min(9, Math.floor(phase * 10)) : rivalFrame('run', phase);
+  }
   // Breathe out through the middle drawing instead of snapping from the last to first.
   const idle = (((time % 96) + 96) % 96) / 96;
   return [0, 1, 2, 1][Math.floor(idle * 4)];

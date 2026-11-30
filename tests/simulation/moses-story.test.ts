@@ -77,3 +77,17 @@ test('story continuation saves an unfinished first battle without removing unloc
  store.import(seal(old));assert.equal(store.data.storyPart,2);
  store.import(seal({...old,storyPart:999}));assert.equal(store.data.storyPart,2);
 });
+
+test('magicians use all ten new run drawings and retain their spell poses', async () => {
+ const {rivalAnimation}=await import('../../apps/game/src/render/story-rivals.ts');
+ const s=S.create(mosesFightOptions(4,'hard','keyboard'));
+ for(const f of s.fighters.slice(1)) {
+  f.ground=s.map.main.id;f.stun=f.hitstop=0;f.vx=500;
+  const script=f.partner?.script??s.bossScript!, run=f.partner?.run??s.bossRun!;
+  const move=script.phases[0][0];run.stage='gap';
+  const frames=Array.from({length:10},(_,i)=>rivalAnimation(f,run,move,100,(i+.1)/10));
+  assert.deepEqual(frames,Array.from({length:10},(_,i)=>36+i));
+  run.stage='active';run.ticks=move.active;
+  assert.ok(rivalAnimation(f,run,move,100,.5)<36,'casting must retain authored action frames');
+ }
+});
